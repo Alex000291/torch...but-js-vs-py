@@ -1,0 +1,13 @@
+{
+  "name": "jstorch-benchmark",
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "bench:js": "node bench.js",
+    "bench:py": ".venv/Scripts/python.exe bench.py",
+    "bench": "node bench.js && .venv/Scripts/python.exe bench.py"
+  },
+  "dependencies": {
+    "@alex000291/jstorch": "^0.7.1"
+  }
+}
