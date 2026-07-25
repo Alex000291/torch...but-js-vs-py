@@ -2,146 +2,206 @@
   {
     "section": "unary.exp",
     "label": "256x256",
-    "us": 16
+    "us": 6.4
   },
   {
     "section": "unary.exp",
     "label": "1024x1024",
-    "us": 122.6
+    "us": 72.3
   },
   {
     "section": "unary.exp",
     "label": "2048x2048",
-    "us": 397.4
+    "us": 345.7
   },
   {
     "section": "unary.exp",
     "label": "4096x4096",
-    "us": 1303
+    "us": 1595.9
   },
   {
     "section": "binary.add",
     "label": "256x256",
-    "us": 14.9
+    "us": 7.1
   },
   {
     "section": "binary.add",
     "label": "1024x1024",
-    "us": 117.2
+    "us": 110.6
   },
   {
     "section": "binary.add",
     "label": "2048x2048",
-    "us": 357.3
+    "us": 353.6
   },
   {
     "section": "binary.add",
     "label": "4096x4096",
-    "us": 1274.8
+    "us": 1509.7
   },
   {
     "section": "matmul",
     "label": "256x256",
-    "us": 38
+    "us": 10.6
   },
   {
     "section": "matmul",
     "label": "512x512",
-    "us": 51.6
+    "us": 27.6
   },
   {
     "section": "matmul",
     "label": "1024x1024",
-    "us": 146.4
+    "us": 150.5
   },
   {
     "section": "matmul",
     "label": "2048x2048",
-    "us": 1037.3
+    "us": 979.3
   },
   {
     "section": "matmul",
     "label": "4096x4096",
-    "us": 6687.2
+    "us": 6342.4
   },
   {
     "section": "reduce.sum",
     "label": "256x256",
-    "us": 25.8
+    "us": 6
   },
   {
     "section": "reduce.sum",
     "label": "1024x1024",
-    "us": 107.9
+    "us": 8.9
   },
   {
     "section": "reduce.sum",
     "label": "2048x2048",
-    "us": 209.7
+    "us": 13
   },
   {
     "section": "reduce.sum",
     "label": "4096x4096",
-    "us": 416
+    "us": 153.3
   },
   {
     "section": "conv2d k=3",
     "label": "[1,3,224x224]",
-    "us": 380.3
+    "us": 59.1
   },
   {
     "section": "conv2d k=3",
     "label": "[1,64,56x56]",
-    "us": 93.3
+    "us": 55.2
   },
   {
     "section": "conv2d k=3",
     "label": "[4,128,28x28]",
-    "us": 185
+    "us": 108.3
   },
   {
     "section": "conv2d k=3",
     "label": "[8,256,14x14]",
-    "us": 236.2
+    "us": 186.8
   },
   {
-    "section": "MLP fwd",
+    "section": "MLP fwd (JS)",
     "label": "B=1",
-    "us": 84.1
+    "us": 87.3
   },
   {
-    "section": "MLP fwd",
+    "section": "MLP fwd (JS)",
     "label": "B=32",
-    "us": 187.4
+    "us": 119.2
   },
   {
-    "section": "MLP fwd",
+    "section": "MLP fwd (JS)",
     "label": "B=128",
-    "us": 160
+    "us": 111.5
   },
   {
-    "section": "MLP fwd",
+    "section": "MLP fwd (JS)",
     "label": "B=512",
-    "us": 543.4
+    "us": 137.6
   },
   {
-    "section": "MLP train",
+    "section": "MLP fwd (raw)",
     "label": "B=1",
-    "us": 855
+    "us": 114.7
   },
   {
-    "section": "MLP train",
+    "section": "MLP fwd (raw)",
     "label": "B=32",
-    "us": 1194.2
+    "us": 113.2
   },
   {
-    "section": "MLP train",
+    "section": "MLP fwd (raw)",
     "label": "B=128",
-    "us": 2071.2
+    "us": 121.3
   },
   {
-    "section": "MLP train",
+    "section": "MLP fwd (raw)",
     "label": "B=512",
-    "us": 8688.1
+    "us": 143.4
+  },
+  {
+    "section": "MLP train (JS)",
+    "label": "B=1",
+    "us": 365.4
+  },
+  {
+    "section": "MLP train (JS)",
+    "label": "B=32",
+    "us": 427.3
+  },
+  {
+    "section": "MLP train (JS)",
+    "label": "B=128",
+    "us": 469.5
+  },
+  {
+    "section": "MLP train (JS)",
+    "label": "B=512",
+    "us": 564.5
+  },
+  {
+    "section": "MLP train (C++)",
+    "label": "B=1",
+    "us": 294.9
+  },
+  {
+    "section": "MLP train (C++)",
+    "label": "B=32",
+    "us": 336.4
+  },
+  {
+    "section": "MLP train (C++)",
+    "label": "B=128",
+    "us": 330.4
+  },
+  {
+    "section": "MLP train (C++)",
+    "label": "B=512",
+    "us": 480
+  },
+  {
+    "section": "MLP train (CG)",
+    "label": "B=1",
+    "us": 356.6
+  },
+  {
+    "section": "MLP train (CG)",
+    "label": "B=32",
+    "us": 364.3
+  },
+  {
+    "section": "MLP train (CG)",
+    "label": "B=128",
+    "us": 350.3
+  },
+  {
+    "section": "MLP train (CG)",
+    "label": "B=512",
+    "us": 603.2
   }
 ]

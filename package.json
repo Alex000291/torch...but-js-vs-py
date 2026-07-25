@@ -8,6 +8,6 @@
     "bench": "node bench.js && .venv/Scripts/python.exe bench.py"
   },
   "dependencies": {
-    "@alex000291/jstorch": "^0.7.1"
+    "@alex000291/jstorch": "^0.10.0"
   }
 }
