@@ -5,10 +5,15 @@
 import { writeFileSync } from 'fs';
 import { Tensor, GradTensor, nn, optim } from '@alex000291/jstorch';
 
+const _sync = Tensor.randn([1]); // tiny tensor for sync
+function sync() { _sync.toArray(); } // toArray() calls cudaDeviceSynchronize
+
 function bench(fn, iters = 100) {
     for (let i = 0; i < 5; i++) fn(); // warmup
+    sync();
     const t0 = performance.now();
     for (let i = 0; i < iters; i++) fn();
+    sync();
     return (performance.now() - t0) / iters * 1000; // us
 }
 
