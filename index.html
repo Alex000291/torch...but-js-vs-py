@@ -5,12 +5,12 @@
 <title>JsTorch vs PyTorch</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
-body{background:#000;color:#ddd;font:14px/1.6 monospace;height:100vh;overflow:hidden;padding:16px 24px;display:flex;flex-direction:column}
+body{background:#000;color:#ddd;font:14px/1.6 monospace;width:1024px;height:1024px;overflow:hidden;padding:16px 24px;display:flex;flex-direction:column}
 h1{font-size:18px;color:#fff;margin-bottom:1px}
-.sub{font-size:12px;color:#888;margin-bottom:12px}
-.cols{flex:1;display:flex;gap:20px;overflow:hidden}
-.col{flex:1;display:flex;flex-direction:column;gap:2px;overflow:auto}
-.sec{font-size:13px;color:#fff;font-weight:bold;border-bottom:1px solid #333;padding:5px 0 2px;margin-top:5px}
+.sub{font-size:12px;color:#888;margin-bottom:8px}
+.page{display:none;flex:1;flex-direction:column;gap:2px;overflow:hidden}
+.page.active{display:flex}
+.sec{font-size:13px;color:#fff;font-weight:bold;border-bottom:1px solid #333;padding:5px 0 2px;margin-top:8px}
 .sec:first-child{margin-top:0}
 .item{padding:1px 0}
 .item-label{font-size:13px;color:#aaa}
@@ -26,80 +26,87 @@ h1{font-size:18px;color:#fff;margin-bottom:1px}
 .ratio.good{color:#4f4}
 .ratio.ok{color:#aa0}
 .ratio.bad{color:#f44}
-.foot{font-size:12px;color:#888;margin-top:8px;display:flex;gap:20px}
+.nav{font-size:12px;color:#888;display:flex;justify-content:space-between;margin-top:8px;border-top:1px solid #222;padding-top:6px}
+.nav .keys span{background:#111;border:1px solid #333;padding:1px 6px;border-radius:2px;color:#ddd}
+.foot{display:flex;gap:20px;font-size:12px;color:#888}
 .foot span::before{content:'';display:inline-block;width:10px;height:10px;border-radius:1px;margin-right:4px;vertical-align:middle}
 .fjs::before{background:#e8a838}
 .fps::before{background:#4a9eff}
-.drop{background:#111;border:1px solid #333;color:#ddd;font:12px monospace;padding:2px 4px;margin-left:8px;cursor:pointer}
 </style>
 </head>
 <body>
-<h1>JsTorch vs PyTorch Benchmark</h1>
-<div class="sub">
-  Drop JSON files here or
-  <input type="file" id="fjs" class="drop" accept=".json"> results_js.json
-  <input type="file" id="fpy" class="drop" accept=".json"> results_py.json
+<h1>JsTorch v0.8.0 vs PyTorch 2.7.1</h1>
+<div class="sub">RTX 4070 | 2026-07-25 | lower is better</div>
+<div id="pages"></div>
+<div class="nav">
+  <div class="foot"><span class="fjs">JsTorch</span><span class="fps">PyTorch</span><span>lower = better</span></div>
+  <div class="keys"><span>A</span> prev | next <span>D</span> &nbsp; <span id="pn"></span></div>
 </div>
-<div class="cols" id="c"></div>
-<div class="foot"><span class="fjs">JsTorch</span><span class="fps">PyTorch</span><span>lower = better, ratio = JsTorch/PyTorch</span></div>
 
 <script>
-let jsData = null, pyData = null;
-
-// Embedded data (auto-filled by benchmark scripts)
 const JS_DATA = [{"section":"unary.exp","label":"256x256","us":16},{"section":"unary.exp","label":"1024x1024","us":122.6},{"section":"unary.exp","label":"2048x2048","us":397.4},{"section":"unary.exp","label":"4096x4096","us":1303},{"section":"binary.add","label":"256x256","us":14.9},{"section":"binary.add","label":"1024x1024","us":117.2},{"section":"binary.add","label":"2048x2048","us":357.3},{"section":"binary.add","label":"4096x4096","us":1274.8},{"section":"matmul","label":"256x256","us":38},{"section":"matmul","label":"512x512","us":51.6},{"section":"matmul","label":"1024x1024","us":146.4},{"section":"matmul","label":"2048x2048","us":1037.3},{"section":"matmul","label":"4096x4096","us":6687.2},{"section":"reduce.sum","label":"256x256","us":25.8},{"section":"reduce.sum","label":"1024x1024","us":107.9},{"section":"reduce.sum","label":"2048x2048","us":209.7},{"section":"reduce.sum","label":"4096x4096","us":416},{"section":"conv2d k=3","label":"[1,3,224x224]","us":380.3},{"section":"conv2d k=3","label":"[1,64,56x56]","us":93.3},{"section":"conv2d k=3","label":"[4,128,28x28]","us":185},{"section":"conv2d k=3","label":"[8,256,14x14]","us":236.2},{"section":"MLP fwd","label":"B=1","us":84.1},{"section":"MLP fwd","label":"B=32","us":187.4},{"section":"MLP fwd","label":"B=128","us":160},{"section":"MLP fwd","label":"B=512","us":543.4},{"section":"MLP train","label":"B=1","us":855},{"section":"MLP train","label":"B=32","us":1194.2},{"section":"MLP train","label":"B=128","us":2071.2},{"section":"MLP train","label":"B=512","us":8688.1}];
 const PY_DATA = [{"section":"unary.exp","label":"256x256","us":6.4},{"section":"unary.exp","label":"1024x1024","us":7.7},{"section":"unary.exp","label":"2048x2048","us":20.8},{"section":"unary.exp","label":"4096x4096","us":313.8},{"section":"binary.add","label":"256x256","us":5.9},{"section":"binary.add","label":"1024x1024","us":11.6},{"section":"binary.add","label":"2048x2048","us":109.2},{"section":"binary.add","label":"4096x4096","us":459.3},{"section":"matmul","label":"256x256","us":9.9},{"section":"matmul","label":"512x512","us":26.1},{"section":"matmul","label":"1024x1024","us":133.2},{"section":"matmul","label":"2048x2048","us":1011.1},{"section":"matmul","label":"4096x4096","us":8393.7},{"section":"reduce.sum","label":"256x256","us":8.2},{"section":"reduce.sum","label":"1024x1024","us":10.7},{"section":"reduce.sum","label":"2048x2048","us":15.7},{"section":"reduce.sum","label":"4096x4096","us":150.2},{"section":"conv2d k=3","label":"[1,3,224x224]","us":53.3},{"section":"conv2d k=3","label":"[1,64,56x56]","us":39.8},{"section":"conv2d k=3","label":"[4,128,28x28]","us":102.5},{"section":"conv2d k=3","label":"[8,256,14x14]","us":204.5},{"section":"MLP fwd","label":"B=1","us":70.9},{"section":"MLP fwd","label":"B=32","us":89.8},{"section":"MLP fwd","label":"B=128","us":98.4},{"section":"MLP fwd","label":"B=512","us":79.8},{"section":"MLP train","label":"B=1","us":653.2},{"section":"MLP train","label":"B=32","us":671.2},{"section":"MLP train","label":"B=128","us":694.6},{"section":"MLP train","label":"B=512","us":784.3}];
 
-// Try loading from embedded data first, then from files
-try { jsData = JS_DATA; } catch(e) {}
-try { pyData = PY_DATA; } catch(e) {}
-
-document.getElementById('fjs').onchange = e => { e.target.files[0].text().then(t => { jsData = JSON.parse(t); render(); }); };
-document.getElementById('fpy').onchange = e => { e.target.files[0].text().then(t => { pyData = JSON.parse(t); render(); }); };
-
 const f = v => v >= 1e6 ? (v/1e6).toFixed(1)+'s' : v >= 1e3 ? (v/1e3).toFixed(1)+'ms' : v.toFixed(0)+'us';
 
-function render() {
-    if (!jsData || !pyData) return;
-    const c = document.getElementById('c');
-    c.innerHTML = '';
+// Group by section, preserving order
+const sections = [];
+const sectionItems = {};
+const jsMap = {}, pyMap = {};
+for (const r of JS_DATA) {
+    if (!sectionItems[r.section]) { sectionItems[r.section] = []; sections.push(r.section); }
+    if (!sectionItems[r.section].includes(r.label)) sectionItems[r.section].push(r.label);
+    jsMap[r.section+'|'+r.label] = r.us;
+}
+for (const r of PY_DATA) pyMap[r.section+'|'+r.label] = r.us;
 
-    // Group by section
-    const sections = [];
-    const sectionMap = {};
-    for (const r of jsData) {
-        if (!sectionMap[r.section]) { sectionMap[r.section] = []; sections.push(r.section); }
-        sectionMap[r.section].push(r.label);
+// Paginate: each page gets sections that fit, never split a section
+const pagesDef = []; // array of [sectionName, ...]
+const MAX_ITEMS = 14; // max items per page (tuned for 1024px height)
+let curPage = [], curCount = 0;
+for (const sec of sections) {
+    const n = sectionItems[sec].length + 1; // +1 for header
+    if (curCount + n > MAX_ITEMS && curPage.length > 0) {
+        pagesDef.push(curPage);
+        curPage = []; curCount = 0;
     }
+    curPage.push(sec);
+    curCount += n;
+}
+if (curPage.length) pagesDef.push(curPage);
 
-    // Build lookup
-    const jsMap = {}, pyMap = {};
-    for (const r of jsData) jsMap[r.section + '|' + r.label] = r.us;
-    for (const r of pyData) pyMap[r.section + '|' + r.label] = r.us;
-
-    // Split into columns
-    const mid = Math.ceil(sections.length / 2);
-    const colSections = [sections.slice(0, mid), sections.slice(mid)];
-
-    for (const secs of colSections) {
-        const col = document.createElement('div'); col.className = 'col';
-        for (const sec of secs) {
-            col.innerHTML += '<div class="sec">' + sec + '</div>';
-            for (const label of sectionMap[sec]) {
-                const key = sec + '|' + label;
-                const js = jsMap[key] || 0, py = pyMap[key] || 0;
-                const mx = Math.max(js, py);
-                const jw = mx ? js/mx*100 : 0, pw = mx ? py/mx*100 : 0;
-                const ratio = py > 0 ? (js/py) : 0;
-                const rc = ratio <= 1.2 ? 'good' : ratio <= 3 ? 'ok' : 'bad';
-                col.innerHTML += `<div class="item"><div class="item-label">${label}</div><div class="bars"><div class="bar"><div class="fill fj" style="width:${jw}%"></div><span class="val vj">${f(js)}</span><span class="ratio ${rc}">${ratio.toFixed(1)}x</span></div><div class="bar"><div class="fill fp" style="width:${pw}%"></div><span class="val vp">${f(py)}</span></div></div></div>`;
-            }
+// Render pages
+const container = document.getElementById('pages');
+for (const pageSecs of pagesDef) {
+    const div = document.createElement('div');
+    div.className = 'page';
+    for (const sec of pageSecs) {
+        div.innerHTML += '<div class="sec">' + sec + '</div>';
+        for (const label of sectionItems[sec]) {
+            const key = sec + '|' + label;
+            const js = jsMap[key] || 0, py = pyMap[key] || 0;
+            const mx = Math.max(js, py) || 1;
+            const jw = js/mx*100, pw = py/mx*100;
+            const ratio = py > 0 ? js/py : 0;
+            const rc = ratio <= 1.2 ? 'good' : ratio <= 3 ? 'ok' : 'bad';
+            div.innerHTML += `<div class="item"><div class="item-label">${label}</div><div class="bars"><div class="bar"><div class="fill fj" style="width:${jw}%"></div><span class="val vj">${f(js)}</span><span class="ratio ${rc}">${ratio.toFixed(1)}x</span></div><div class="bar"><div class="fill fp" style="width:${pw}%"></div><span class="val vp">${f(py)}</span></div></div></div>`;
         }
-        c.appendChild(col);
     }
+    container.appendChild(div);
 }
 
-if (jsData && pyData) render();
+let cur = 0;
+function show(i) {
+    cur = i;
+    document.querySelectorAll('.page').forEach((p, idx) => p.classList.toggle('active', idx === i));
+    document.getElementById('pn').textContent = (i+1) + '/' + pagesDef.length;
+}
+show(0);
+
+document.addEventListener('keydown', e => {
+    if (e.key === 'd' || e.key === 'D' || e.key === 'ArrowRight') show((cur+1) % pagesDef.length);
+    else if (e.key === 'a' || e.key === 'A' || e.key === 'ArrowLeft') show((cur-1+pagesDef.length) % pagesDef.length);
+});
 </script>
 </body>
 </html>
