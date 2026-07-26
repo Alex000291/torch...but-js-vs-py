@@ -1,0 +1,3 @@
+=== GRU (JsTorch cuDNN CG) ===
+
+--- Training ---

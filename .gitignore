@@ -1,3 +1,13 @@
-node_modules/
+# Python venv
 .venv/
-package-lock.json
+
+
+node_modules
+
+# Benchmark results — run locally, not committed
+classic_nns/**/results_*.json
+classic_nns/data.json
+classic_nns/run_summary.json
+
+
+.env

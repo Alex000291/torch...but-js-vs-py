@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>JsTorch vs PyTorch — Classic Networks</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#000;color:#ddd;font:13px/1.6 monospace;min-height:100vh;padding:14px 20px}
+h1{font-size:17px;color:#fff}
+.sub{font-size:11px;color:#aaa;margin-bottom:10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(460px,1fr));gap:16px}
+.card{border:1px solid #222;border-radius:6px;padding:8px 12px;background:#080808}
+.title{font-size:14px;color:#fff;font-weight:bold;border-bottom:1px solid #222;padding-bottom:4px;margin-bottom:6px;display:flex;justify-content:space-between;align-items:baseline}
+.title .tags{font-size:10px;font-weight:normal;color:#666}
+.title .tags span{margin-left:6px}
+.title .tags .on{color:#4f4}
+.title .tags .off{color:#555;text-decoration:line-through}
+.item{padding:2px 0}
+.lbl{font-size:12px;color:#bbb;margin-bottom:1px}
+.bars{display:flex;flex-direction:column;gap:2px}
+.bar{display:flex;align-items:center;height:13px;gap:6px}
+.bar .fill{height:100%;min-width:2px;border-radius:1px}
+.bar .lg{font-size:10px;color:#666;min-width:78px;text-align:right}
+.bar .val{font-size:12px;min-width:60px}
+.f-je{background:#e8a838}
+.f-jc{background:#f5d67a}
+.f-pe{background:#4a9eff}
+.f-pc{background:#7fc2ff}
+.v-je{color:#e8a838}
+.v-jc{color:#f5d67a}
+.v-pe{color:#4a9eff}
+.v-pc{color:#7fc2ff}
+.foot{display:flex;flex-wrap:wrap;gap:14px;font-size:11px;color:#aaa;margin-top:14px;border-top:1px solid #222;padding-top:8px}
+.foot span::before{content:'';display:inline-block;width:10px;height:10px;border-radius:1px;margin-right:4px;vertical-align:middle}
+.f1::before{background:#e8a838}
+.f2::before{background:#f5d67a}
+.f3::before{background:#4a9eff}
+.f4::before{background:#7fc2ff}
+</style>
+</head>
+<body>
+<h1>JsTorch vs PyTorch — Classic Networks</h1>
+<div class="sub">Longer bar = faster. Bars share one linear scale per card (fastest overall = 100%).</div>
+<div class="grid" id="grid"></div>
+<div class="foot">
+  <span class="f1">JsTorch eager</span>
+  <span class="f2">JsTorch compile</span>
+  <span class="f3">PyTorch eager</span>
+  <span class="f4">PyTorch compile</span>
+  <span>longer = faster</span>
+</div>
+
+<script>
+const VARIANTS = [
+    { key:'js_eager',   label:'JS eager',  cls:'je' },
+    { key:'js_compile', label:'JS cg',     cls:'jc' },
+    { key:'py_eager',   label:'PY eager',  cls:'pe' },
+    { key:'py_compile', label:'PY compile',cls:'pc' },
+];
+const fmt = v => v >= 1e6 ? (v/1e6).toFixed(1)+'s' : v >= 1e3 ? (v/1e3).toFixed(1)+'ms' : v.toFixed(0)+'us';
+
+fetch('/data.json').then(r => r.json()).then(render);
+
+function render(data) {
+    const grid = document.getElementById('grid');
+    grid.innerHTML = '';
+    for (const [model, byVar] of Object.entries(data)) {
+        const present = VARIANTS.filter(v => byVar[v.key]);
+        if (present.length === 0) continue;
+
+        // Collect union of labels, preserve first-seen order
+        const labelSet = new Set();
+        const labelOrder = [];
+        for (const v of present) {
+            for (const r of byVar[v.key].results) {
+                if (!labelSet.has(r.label)) { labelSet.add(r.label); labelOrder.push(r.label); }
+            }
+        }
+
+        // Build lookup: variant -> label -> us
+        const map = {};
+        for (const v of present) {
+            map[v.key] = {};
+            for (const r of byVar[v.key].results) map[v.key][r.label] = r.us;
+        }
+
+        // Title tags: show which variants exist / missing
+        const tagHtml = VARIANTS.map(v => {
+            const on = byVar[v.key] ? 'on' : 'off';
+            return `<span class="${on}">${v.label}</span>`;
+        }).join('');
+
+        let html = `<div class="title"><span>${byVar[present[0].key].model || model}</span><span class="tags">${tagHtml}</span></div>`;
+
+        // Global min across all (variant, label) in this card — one shared scale
+        const allTimes = present.flatMap(v => labelOrder.map(l => map[v.key][l]).filter(u => u != null));
+        const globalMin = Math.min(...allTimes);
+
+        for (const label of labelOrder) {
+            const vals = present.map(v => ({ v, us: map[v.key][label] })).filter(x => x.us != null);
+            if (vals.length === 0) continue;
+            html += `<div class="item"><div class="lbl">${label}</div><div class="bars">`;
+            for (const v of present) {
+                const us = map[v.key][label];
+                if (us == null) continue;
+                const w = (globalMin / us * 100).toFixed(1);
+                html += `<div class="bar">`
+                    + `<span class="lg">${v.label}</span>`
+                    + `<div class="fill f-${v.cls}" style="width:${w}%"></div>`
+                    + `<span class="val v-${v.cls}">${fmt(us)}</span>`
+                    + `</div>`;
+            }
+            html += `</div></div>`;
+        }
+
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.innerHTML = html;
+        grid.appendChild(card);
+    }
+    if (!grid.children.length) grid.innerHTML = '<div style="color:#666">No valid results found.</div>';
+}
+</script>
+</body>
+</html>
